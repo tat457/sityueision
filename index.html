@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SST (ソーシャルスキルトレーニング) シチュエーションクイズ50</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Zen Maru Gothic', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* ふりがな用スタイル */
+        ruby rt {
+            font-size: 0.65em;
+            color: #475569;
+        }
+        .ruby-hidden rt {
+            display: none;
+        }
+        /* アニメーション */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* 印刷用スタイル */
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white; color: black; }
+            .card-print { border: 1px solid #cbd5e1; box-shadow: none; page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- ヘッダー -->
+    <header class="bg-teal-600 text-white shadow-md no-print">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-2">
+            <div class="flex items-center space-x-3">
+                <div class="bg-white text-teal-600 rounded-full w-10 h-10 flex items-center justify-center font-bold text-xl shadow">
+                    <i class="fa-solid fa-comments"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold tracking-wide">SST <span class="text-sm font-normal">シチュエーションクイズ50</span></h1>
+                    <p class="text-xs text-teal-100">特別支援教育・自立活動（全50問場面トレーニング）</p>
+                </div>
+            </div>
+            <!-- ツールバー -->
+            <div class="flex items-center space-x-2 text-sm">
+                <button id="toggle-ruby-btn" onclick="toggleRuby()" class="bg-teal-700 hover:bg-teal-800 text-white px-3 py-1.5 rounded-lg border border-teal-500 transition flex items-center gap-1 shadow-sm">
+                    <i class="fa-solid fa-language"></i> <span id="ruby-btn-text">ふりがな：ON</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ領域 -->
+    <main class="max-w-4xl mx-auto w-full px-4 py-6 flex-grow">
+        
+        <!-- ナビゲーションタブ -->
+        <div class="flex justify-center mb-6 no-print">
+            <div class="bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200 flex space-x-1">
+                <button id="nav-quiz" onclick="switchTab('quiz')" class="px-4 py-2 rounded-xl text-sm font-bold transition bg-teal-600 text-white shadow">
+                    <i class="fa-solid fa-circle-question mr-1.5"></i>クイズに挑戦
+                </button>
+                <button id="nav-list" onclick="switchTab('list')" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-teal-600 hover:bg-slate-100 transition">
+                    <i class="fa-solid fa-list-check mr-1.5"></i>問題一覧（50問）
+                </button>
+                <button id="nav-editor" onclick="switchTab('editor')" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-teal-600 hover:bg-slate-100 transition">
+                    <i class="fa-solid fa-pen-to-square mr-1.5"></i>問題作成・編集
+                </button>
+            </div>
+        </div>
+
+        <!-- クイズ画面 -->
+        <section id="tab-quiz" class="fade-in space-y-6">
+            
+            <!-- 設定パネル（カテゴリー選択・回答形式選択） -->
+            <div id="quiz-setup" class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200 text-center max-w-xl mx-auto">
+                <h2 class="text-xl font-bold text-slate-700 mb-4">
+                    <ruby>学習<rt>がくしゅう</rt></ruby>の設定を選んでね
+                </h2>
+                
+                <!-- カテゴリ選択 -->
+                <div class="mb-5 text-left">
+                    <label class="block text-sm font-bold text-slate-600 mb-2">
+                        <i class="fa-solid fa-folder text-teal-500 mr-1"></i>カテゴリ（全5分野・各10問）
+                    </label>
+                    <select id="select-category" class="w-full p-3 rounded-xl border border-slate-300 bg-slate-50 font-medium focus:ring-2 focus:ring-teal-500 focus:outline-none text-slate-800">
+                        <option value="all">すべてのカテゴリ（ランダム出題）</option>
+                        <option value="friend">🤝 友達関係（会話・貸し借り・トラブル）</option>
+                        <option value="school">🏫 学校生活（授業・発表・先生への相談）</option>
+                        <option value="emotion">心 気持ちのコントロール（イライラ・失敗・不安）</option>
+                        <option value="manner">✨ マナー・ルール（順番・公共の場・挨拶）</option>
+                        <option value="life">🏠 生活・コミュニケーション（買いもの・SOS・断り方）</option>
+                    </select>
+                </div>
+
+                <!-- 解答形式選択 -->
+                <div class="mb-6 text-left">
+                    <label class="block text-sm font-bold text-slate-600 mb-2">
+                        <i class="fa-solid fa-sliders text-teal-500 mr-1"></i>答えるスタイル
+                    </label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="cursor-pointer border-2 border-slate-200 rounded-xl p-3 flex items-center justify-center space-x-2 font-bold text-slate-700 hover:bg-teal-50 peer-checked:border-teal-500 transition">
+                            <input type="radio" name="answer-mode" value="choice" checked class="text-teal-600 focus:ring-teal-500">
+                            <span><ruby>選択式<rt>せんたくしき</rt></ruby>（えらぶ）</span>
+                        </label>
+                        <label class="cursor-pointer border-2 border-slate-200 rounded-xl p-3 flex items-center justify-center space-x-2 font-bold text-slate-700 hover:bg-teal-50 peer-checked:border-teal-500 transition">
+                            <input type="radio" name="answer-mode" value="text" class="text-teal-600 focus:ring-teal-500">
+                            <span><ruby>記述式<rt>きじゅつしき</rt></ruby>（かく）</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button onclick="startQuiz()" class="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold py-3.5 px-6 rounded-xl shadow-lg transition transform active:scale-95 text-lg">
+                    クイズをはじめる！ <i class="fa-solid fa-play ml-2"></i>
+                </button>
+            </div>
+
+            <!-- クイズ実行表示エリア -->
+            <div id="quiz-container" class="hidden space-y-6">
+                <!-- プログレスバー -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+                    <span id="quiz-progress-text" class="font-bold text-teal-700 text-sm md:text-base">問題 1 / 10</span>
+                    <div class="w-1/2 bg-slate-200 rounded-full h-3 overflow-hidden">
+                        <div id="quiz-progress-bar" class="bg-teal-500 h-full w-0 transition-all duration-300"></div>
+                    </div>
+                    <button onclick="cancelQuiz()" class="text-xs text-slate-400 hover:text-slate-600 underline font-medium">中断する</button>
+                </div>
+
+                <!-- 問題カード -->
+                <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200 relative overflow-hidden">
+                    <div class="flex items-center justify-between mb-4">
+                        <span id="quiz-category-badge" class="bg-teal-100 text-teal-800 text-xs font-bold px-3 py-1 rounded-full">カテゴリ</span>
+                        <span id="quiz-mode-badge" class="bg-slate-100 text-slate-600 text-xs font-bold px-2.5 py-1 rounded-lg">選択式</span>
+                    </div>
+
+                    <!-- シチュエーション本文 -->
+                    <div class="mb-6">
+                        <h3 class="text-xs font-bold text-teal-600 uppercase tracking-wider mb-1"><i class="fa-solid fa-location-dot"></i> シチュエーション</h3>
+                        <p id="quiz-situation" class="text-lg md:text-xl font-bold leading-relaxed text-slate-800 bg-teal-50/50 p-4 rounded-xl border border-teal-100">
+                            問題文がここに表示されます。
+                        </p>
+                    </div>
+
+                    <!-- 問い -->
+                    <div class="mb-6">
+                        <p id="quiz-question" class="text-base font-bold text-slate-700">
+                            こんなとき、あなたならどうする？
+                        </p>
+                    </div>
+
+                    <!-- 回答入力エリア：選択式 -->
+                    <div id="quiz-options-box" class="space-y-3 mb-6">
+                        <!-- 動的に選択肢ボタンが生成されます -->
+                    </div>
+
+                    <!-- 回答入力エリア：記述式 -->
+                    <div id="quiz-text-box" class="hidden space-y-3 mb-6">
+                        <label class="block text-sm font-bold text-slate-600">あなたの考えるこうどう・言葉を書いてみよう：</label>
+                        <textarea id="quiz-text-input" rows="3" class="w-full p-4 border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none font-medium" placeholder="ここに自分の考えや理由をかいてね"></textarea>
+                        <button id="submit-text-btn" onclick="submitTextAnswer()" class="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 rounded-xl transition shadow">
+                            こたえをかくにんする
+                        </button>
+                    </div>
+
+                    <!-- 解説・フィードバック（解答後表示） -->
+                    <div id="quiz-feedback" class="hidden space-y-4 pt-4 border-t border-slate-200 fade-in">
+                        <!-- 結果（正誤／振り返り） -->
+                        <div id="feedback-result-banner" class="p-4 rounded-xl flex items-center space-x-3">
+                            <!-- JSでアイコン・テキスト注入 -->
+                        </div>
+
+                        <!-- 解説・アドバイス -->
+                        <div class="bg-slate-50 p-4 rounded-xl space-y-3 text-sm border border-slate-200">
+                            <div>
+                                <span class="font-bold text-teal-700"><i class="fa-solid fa-lightbulb"></i> ポイント・コツ</span>
+                                <p id="feedback-point" class="text-slate-700 mt-1 leading-relaxed"></p>
+                            </div>
+                            <div>
+                                <span class="font-bold text-emerald-700"><i class="fa-solid fa-comment-dots"></i> おすすめの行動・セリフ例</span>
+                                <p id="feedback-example" class="text-slate-700 mt-1 leading-relaxed bg-white p-3 rounded-lg border border-slate-200 font-medium"></p>
+                            </div>
+                        </div>
+
+                        <!-- 次へボタン -->
+                        <button onclick="nextQuestion()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-3.5 rounded-xl transition flex items-center justify-center gap-2 shadow">
+                            <span>つぎの問題へ</span> <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 結果表示画面 -->
+            <div id="quiz-result" class="hidden bg-white p-8 rounded-2xl shadow-sm border border-slate-200 text-center max-w-xl mx-auto space-y-6">
+                <div class="inline-block p-4 bg-teal-100 rounded-full text-teal-600 text-4xl mb-2">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-800">おつかれさまでした！</h2>
+                <p class="text-slate-600">すべての問題を振り返ることができました。</p>
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-left space-y-2">
+                    <div class="flex justify-between font-bold text-sm text-slate-700">
+                        <span>今回挑戦した問題数</span>
+                        <span id="result-total-count">0問</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button onclick="resetQuiz()" class="flex-1 bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 rounded-xl transition shadow">
+                        もう一度挑戦する
+                    </button>
+                    <button onclick="switchTab('list')" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 rounded-xl transition">
+                        問題一覧をみる
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- 問題一覧＆振り返りシート画面 -->
+        <section id="tab-list" class="hidden fade-in space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-4 no-print">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800">登録されているSST場面カード（全<span id="list-count-badge">50</span>問）</h2>
+                    <p class="text-xs text-slate-500">授業の振り返りやプリントアウト用のリストです</p>
+                </div>
+                <button onclick="window.print()" class="bg-slate-700 hover:bg-slate-800 text-white px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 shadow">
+                    <i class="fa-solid fa-print"></i> 印刷する / 振り返りシート化
+                </button>
+            </div>
+
+            <!-- 印刷用ヘッダー -->
+            <div class="print-only hidden mb-6 border-b border-slate-400 pb-4">
+                <h1 class="text-2xl font-bold text-center mb-2">ソーシャルスキルトレーニング 振り返りシート</h1>
+                <div class="flex justify-between text-sm mt-4">
+                    <span>日付: ____年 __月 __日</span>
+                    <span>なまえ: ________________________</span>
+                </div>
+            </div>
+
+            <!-- 問題カードグリッド -->
+            <div id="question-list-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- JSで動的生成 -->
+            </div>
+        </section>
+
+        <!-- 問題作成・編集画面 -->
+        <section id="tab-editor" class="hidden fade-in space-y-6">
+            <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200 max-w-2xl mx-auto">
+                <h2 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-square-plus text-teal-500"></i> 新しいSST場面を作成する
+                </h2>
+                <form id="editor-form" onsubmit="saveCustomQuestion(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">カテゴリ</label>
+                        <select id="edit-category" class="w-full p-2.5 rounded-xl border border-slate-300 font-medium text-slate-800">
+                            <option value="friend">友達関係</option>
+                            <option value="school">学校生活</option>
+                            <option value="emotion">気持ちのコントロール</option>
+                            <option value="manner">マナー・ルール</option>
+                            <option value="life">生活・コミュニケーション</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">シチュエーション（場面の説明）</label>
+                        <textarea id="edit-situation" required rows="3" class="w-full p-3 rounded-xl border border-slate-300 font-medium" placeholder="例：友達に借りていた本を、うっかり汚してしまったとき。"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">問いかける言葉</label>
+                        <input id="edit-question" type="text" required class="w-full p-2.5 rounded-xl border border-slate-300 font-medium" value="こんなとき、あなたならどうする？">
+                    </div>
+
+                    <div class="space-y-2 border-t border-slate-200 pt-3">
+                        <label class="block text-sm font-bold text-slate-700">選択肢と判定（選択式用）</label>
+                        
+                        <div class="flex items-center space-x-2">
+                            <input type="radio" name="correct-choice" value="0" checked class="text-teal-600">
+                            <input id="edit-opt-0" type="text" required placeholder="選択肢1（望ましい対応）" class="flex-1 p-2 border border-slate-300 rounded-lg text-sm">
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <input type="radio" name="correct-choice" value="1" class="text-teal-600">
+                            <input id="edit-opt-1" type="text" required placeholder="選択肢2" class="flex-1 p-2 border border-slate-300 rounded-lg text-sm">
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <input type="radio" name="correct-choice" value="2" class="text-teal-600">
+                            <input id="edit-opt-2" type="text" placeholder="選択肢3（任意）" class="flex-1 p-2 border border-slate-300 rounded-lg text-sm">
+                        </div>
+                    </div>
+
+                    <div class="border-t border-slate-200 pt-3 space-y-3">
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1">ポイント・コツ（解説）</label>
+                            <input id="edit-point" type="text" required placeholder="例：正直に謝ることが大切です。" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1">おすすめの行動やセリフ例</label>
+                            <input id="edit-example" type="text" required placeholder="例：「ごめんなさい、汚してしまいました。弁償させてね」" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3 pt-3">
+                        <button type="submit" class="flex-1 bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 rounded-xl transition shadow">
+                            保存する
+                        </button>
+                        <button type="button" onclick="resetDefaultQuestions()" class="bg-slate-200 hover:bg-slate-300 text-slate-600 font-bold px-4 py-3 rounded-xl text-sm transition">
+                            初期状態（50問）に戻す
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- フッター -->
+    <footer class="bg-slate-800 text-slate-400 py-6 text-center text-xs no-print mt-auto">
+        <div class="max-w-4xl mx-auto px-4">
+            <p>SST (Social Skills Training) Situation Quiz 50 Application</p>
+            <p class="mt-1">特別支援教育・自立活動（人間関係の形成・環境の把握・コミュニケーション）教材ツール</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- 初期問題データ (5分野 × 10問 = 全50問) ---
+        const defaultQuestions = [
+            // ==================== 1. 友達関係 (10問) ====================
+            {
+                id: "q_f1",
+                category: "friend",
+                categoryLabel: "友達関係",
+                situation: "友達が楽しそうに遊んでいます。あなたもその遊びに仲間入りしたいです。",
+                question: "こんなとき、どんなふうに声をかけるのがよいでしょうか？",
+                options: [
+                    "「仲間に入れて」「一緒に遊ぼう」と相手を見て声をかける",
+                    "何も言わずにすっと中に入っていく",
+                    "遠くから大きな声で友達の名前を叫び続ける"
+                ],
+                correctIndex: 0,
+                point: "相手の様子を確認して、聞き取りやすい声でていねいに気持ちを伝えることが大切です。",
+                example: "「楽しそうだね！仲間に入れてくれる？」と言ってみよう。"
+            },
+            {
+                id: "q_f2",
+                category: "friend",
+                categoryLabel: "友達関係",
+                situation: "友達から「ゲーム貸して！」と言われましたが、自分もまだ使いたいときです。",
+                question: "どんなふうに返事をするのがよいでしょうか？",
+                options: [
+                    "「あと5分遊んだら交代するね」と理由と時間を伝える",
+                    "「ダメ！」と怒鳴ってどこかへ行ってしまう",
+                    "嫌だけど無理をして何も言わずに渡してしまう"
+                ],
+                correctIndex: 0,
+                point: "自分の気持ちも大切にしつつ、具体的にいつなら貸せるかを伝えるとスムーズです。",
+                example: "「今やってる区切りがついたら貸すね！」と提案してみよう。"
+            },
+            {
+                id: "q_f3",
+                category: "friend",
+                categoryLabel: "友達関係",
+                situation: "友達の持ち物（筆箱やカードなど）を、うっかり落として傷つけてしまいました。",
+                question: "こんなとき、どう行動するのがよいでしょうか？",
+                options: [
+                    "すぐに「落として傷つけちゃった、ごめんなさい」と正直に謝る",
+                    "バレないようにこっそり元の場所に戻しておく",
+                    "「最初から傷ついていたよ」と嘘をつく"
+                ],
+                correctIndex: 0,
+                point: "事故や失敗をしてしまった時は、すぐ素直に謝ることが信頼につながります。",
+                example: "「ごめんなさい。弁償するかおうちの人にも相談するね」と誠実に伝えましょう。"
+            },
+            {
+                id: "q_f4",
+                category: "friend",
+                categoryLabel: "友達関係",
+                situation: "友達と公園で何を遊ぶか意見が分かれてしまいました。",
+                question: "どうやって決めるとお互いに納得できるでしょうか？",
+                options: [
+                    "「じゃんけんで決める」や「半分ずつ遊ぶ」と話し合う",
+                    "自分のやりたい遊びになるまで泣きわめく",
+                    "「もう絶交だ！」と言って一人で帰ってしまう"
+                ],
+                correctIndex: 0,
+                point: "自分の意見を通すだけでなく、譲り合いや妥協案（ルール決め）を考えることが大切です。",
+                example: "「最初は鬼ごっこをして、後半はブランコにしない？」と提案してみよう。"
+            },
+            {
+                id: "q_f5",
+                category: "friend",
+                categoryLabel: "友達関係",
+                situation: "友達が悲しそうに一人でポツンと座っています。",
+                question: "こんなとき、どう声をかけるのが優しい対応でしょうか？",
+                options: [
+                    "「どうしたの？大丈夫？」と優しく話しかける",
+                    "「なんでいるのー？」と大声で笑いながら指をさす",
+                    "見て見ぬふりをして通り過ぎる"
+                ],
+                correctIndex: 0,
+                point: "相手の表情や雰囲気を察して、気遣う言葉をかけると安心してもらえます。",
+                example: "「何かあったの？話なら聞くよ」と声をかけてみよう。"
+            },
+            {
+                id: "q_f6",
+                category: "friend",
+                categoryLabel: "友達関係",
+                situation: "友達が一生懸命話をしている最中です。",
+                question: "どのように話を聞くのがよいでしょうか？",
+                options: [
+                    "相手の目や顔を見て、うなずきながら最後まで聞く",
+                    "話の途中で「それよりさー」と自分の話にすり替える",
+                    "スマホや体を手でいじりながらあくびをする"
+                ],
+                correctIndex: 0,
+                point: "話を聞く姿勢（目線・あいづち）は、相手を大切にしているサインになります。",
+                example: "「うん、それでどうなったの？」とあいづちを打とう。"
+            },
+            {
+                id: "q_f7",
+                category: "friend",
+                categoryLabel: "友達関係",
+                situation: "友達から「これ内緒にしてね」と大切な相談をされました。",
+                question: "そのあと、どうするのが良い行動でしょうか？",
+                options: [
+                    "約束を守り、ほかの人には話さないでおく",
+                    "面白がってクラスのみんなに言いふらす",
+                    "SNSやネットに書いてしまう"
+                ],
+                correctIndex: 0,
+                point: "秘密を守ることは人間関係の信用に深く関わります。（危険な事は大人に相談します）",
+                example: "「わかった、誰にも言わないよ」と約束を守ろう。"
+            },
+            {
+                id: "q_f8",
+                category: "friend",
+                categoryLabel: "友達関係",
+                situation: "友達から冗談で「ヘタくそ～」と言われ、少し嫌な気持ちになりました。",
+                question: "こんなとき、どう伝えるのがよいでしょうか？",
+                options: [
+                    "「冗談でもそういうこと言われると嫌だな」と落ち着いて伝える",
+                    "いきなり相手を殴ったり蹴ったりする",
+                    "黙って我慢し、後で陰口を言う"
+                ],
+                correctIndex: 0,
+                point: "手を出さず、「私は嫌だった」というアイメッセージ（Iメッセージ）で伝える練習です。",
+                example: "「そういう言い方は悲しいからやめてね」と言おう。"
+            },
+            {
+                id: "q_f9",
+                category: "friend",
+                categoryLabel: "友達関係",
+                situation: "友達が素晴らしい絵を描いて賞をもらいました。",
+                question: "どんな言葉をかけると気持ちが良いでしょうか？",
+                options: [
+                    "「おめでとう！すごいね！」と一緒によろこぶ",
+                    "「ふん、僕のほうがもっと上手だし」と自慢する",
+                    "羨ましくて無視する"
+                ],
+                correctIndex: 0,
+                point: "友達の成功や頑張りを素直に褒められると、お互いに良い関係が築けます。",
+                example: "「すごいね！がんばってたもんね、おめでとう！」と伝えよう。"
+            },
+            {
+                id: "q_f10",
+                category: "friend",
+                categoryLabel: "友達関係",
+                situation: "友達と約束していた時間に遅れそうになってしまいました。",
+                question: "どうするのが誠実な対応でしょうか？",
+                options: [
+                    "気づいた時点で連絡を入れるか、着いたら「遅れてごめんね」と謝る",
+                    "遅れたことをごまかして「そっちが早いだけでしょ」と言う",
+                    "行くのが面倒になって連絡せずにサボる"
+                ],
+                correctIndex: 0,
+                point: "時間を守る姿勢と、遅れたときの誠実な一言が大切です。",
+                example: "「待たせてごめんね！急いできたよ」と一言添えましょう。"
+            },
+
+            // ==================== 2. 学校生活 (10問) ====================
+            {
+                id: "q_s1",
+                category: "school",
+                categoryLabel: "学校生活",
+                situation: "授業中、先生の説明がよく分からなくなってしまいました。",
+                question: "こんなとき、どうするのがよいでしょうか？",
+                options: [
+                    "黙って手を挙げ、先生が気づいてくれたら「もう一度教えてください」と言う",
+                    "大声で「分かりません！」と叫ぶ",
+                    "分からないからといって何もせずあきらめて寝てしまう"
+                ],
+                correctIndex: 0,
+                point: "静かに手を挙げることで、周りの邪魔をせずに先生に助けを求めることができます。",
+                example: "「すみません、ここが分からないので教えていただけますか？」と聞いてみよう。"
+            },
+            {
+                id: "q_s2",
+                category: "school",
+                categoryLabel: "学校生活",
+                situation: "学校に教科書や用具を忘れてきてしまったことに気づきました。",
+                question: "こんなとき、どうするのがよいでしょうか？",
+                options: [
+                    "授業が始まる前に先生やとなりの席の人に正直に伝える",
+                    "忘れたことを隠して、何もないフリをする",
+                    "忘れたショックで泣き出してどこかへ走っていってしまう"
+                ],
+                correctIndex: 0,
+                point: "失敗は誰にでもあります。隠さずに早めに相談することで解決策（見せてもらう等）が見つかります。",
+                example: "「先生、今日教科書を忘れてしまいました。となりの人に見せてもらってもいいですか？」"
+            },
+            {
+                id: "q_s3",
+                category: "school",
+                categoryLabel: "学校生活",
+                situation: "授業中にお腹が痛くなって我慢できなくなってきました。",
+                question: "どうするのが適切な対応でしょうか？",
+                options: [
+                    "手を挙げて先生に「お腹が痛いので保健室（トイレ）に行ってもいいですか」と伝える",
+                    "何も言わずに突然教室を飛び出していく",
+                    "限界まで我慢して倒れてしまう"
+                ],
+                correctIndex: 0,
+                point: "体調不良は無理をせず、早めに先生へSOSを出すことが大切です。",
+                example: "「先生、お腹が痛いのでトイレに行かせてください」と落ち着いて言いましょう。"
+            },
+            {
+                id: "q_s4",
+                category: "school",
+                categoryLabel: "学校生活",
+                situation: "みんなの前で音読や発表をする順番が回ってきました。",
+                question: "緊張して声が小さくなりそうなとき、どう意識するとよいでしょうか？",
+                options: [
+                    "姿勢を正し、遠くの壁を見る気持ちでゆっくり話す",
+                    "恥ずかしいので教科書で顔を隠してモゴモゴ話す",
+                    "「絶対イヤだ！」と泣いて拒否する"
+                ],
+                correctIndex: 0,
+                point: "緊張するのは自然なことです。姿勢を整えて呼吸を落ち着かせましょう。",
+                example: "息を大きく吐いてから、最初の第一声を少し大きめに出してみよう。"
+            },
+            {
+                id: "q_s5",
+                category: "school",
+                categoryLabel: "学校生活",
+                situation: "グループワークで役割（リーダーや記録など）を決めるときです。",
+                question: "どのように話し合うとよいでしょうか？",
+                options: [
+                    "やりたい役割を言い合い、重なったらジャンケンや話し合いで決める",
+                    "「僕が絶対リーダー！」と譲らず喧嘩にする",
+                    "面倒くさいので一言も喋らず人任せにする"
+                ],
+                correctIndex: 0,
+                point: "グループ活動では、全員が納得できるように話し合う姿勢が求められます。",
+                example: "「私記録やるよ！リーダーやってくれる人いる？」と意見を聞いてみよう。"
+            },
+            {
+                id: "q_s6",
+                category: "school",
+                categoryLabel: "学校生活",
+                situation: "掃除の時間になりました。何をしていいか分かりません。",
+                question: "こんなとき、どうすればよいでしょうか？",
+                options: [
+                    "班長や先生に「どこを掃除すればいいですか？」と聞く",
+                    "やる設定が分からないので遊んで待つ",
+                    "ほうきを持って振り回す"
+                ],
+                correctIndex: 0,
+                point: "指示を待つだけでなく、分からないときは自分から質問する行動が大切です。",
+                example: "「班長、僕の分担はどこかな？」と確認してみよう。"
+            },
+            {
+                id: "q_s7",
+                category: "school",
+                categoryLabel: "学校生活",
+                situation: "給食で苦手な食べ物がたくさんお皿に残っています。",
+                question: "どうするのがよい行動でしょうか？",
+                options: [
+                    "減らしてもらうか、一口チャレンジしてみて先生に相談する",
+                    "友達のお皿にこっそり押し付ける",
+                    "床に吐き捨てたり散らかしたりする"
+                ],
+                correctIndex: 0,
+                point: "無理に食べ過ぎず、事前に減らす相談をしたりマナーを守る姿勢が大切です。",
+                example: "「先生、これ少し減らしてもいいですか？」といただきますの前に相談しよう。"
+            },
+            {
+                id: "q_s8",
+                category: "school",
+                categoryLabel: "学校生活",
+                situation: "休み時間が終わり、予鈴（予備のチャイム）が鳴りました。",
+                question: "次に取るべき行動はどれでしょうか？",
+                options: [
+                    "遊ぶのをやめて片付けをし、席に着く",
+                    "チャイムが鳴り終わるまで全力で遊ぶ",
+                    "次の授業の準備をせずにおしゃべりを続ける"
+                ],
+                correctIndex: 0,
+                point: "時間の切り替え（オンとオフ）を意識して、次の行動に移りましょう。",
+                example: "「あ、チャイムだ！片付けて教室に戻ろう」と自分で切り替えよう。"
+            },
+            {
+                id: "q_s9",
+                category: "school",
+                categoryLabel: "学校生活",
+                situation: "給食のスープをうっかり床にこぼしてしまいました。",
+                question: "どんな対応をすると良いでしょうか？",
+                options: [
+                    "「すみません！」と周囲に知らせ、台拭きやぞうきんで拭く",
+                    "怒られるのが怖くて見ないフリをして立ち去る",
+                    "「〇〇くんが押したからだ！」と人のせいにする"
+                ],
+                correctIndex: 0,
+                point: "うっかり事故は誰にでもあります。早めの後始末と報告が一番の解決策です。",
+                example: "「こぼしちゃった！ぞうきん持ってくるね」と声を出して対処しよう。"
+            },
+            {
+                id: "q_s10",
+                category: "school",
+                categoryLabel: "学校生活",
+                situation: "次の時間が音楽室への移動教室ですが、場所がわかりません。",
+                question: "どうするのが解決につながるでしょうか？",
+                options: [
+                    "通りかかった先生や近くの友達に案内や場所を聞く",
+                    "諦めて誰もいない教室で一人で遊ぶ",
+                    "泣きながら校内をパニックで走り回る"
+                ],
+                correctIndex: 0,
+                point: "迷ったときは、落ち着いて近くの人に尋ねることが一番安全です。",
+                example: "「すみません、音楽室はどの階ですか？」と尋ねてみよう。"
+            },
+
+            // ==================== 3. 気持ちのコントロール (10問) ====================
+            {
+                id: "q_e1",
+                category: "emotion",
+                categoryLabel: "気持ちのコントロール",
+                situation: "ゲームで負けてしまって、とても悔しくイライラしてきました。",
+                question: "こんなとき、どうすると気持ちが落ち着くでしょうか？",
+                options: [
+                    "深呼吸（大きく息を吸って吐く）をして、ゆっくり10数える",
+                    "ゲームのコントローラーや物を投げる",
+                    "一緒に遊んでいた相手をぶったり怒鳴ったりする"
+                ],
+                correctIndex: 0,
+                point: "悔しい気持ちを持つことは自然なことです。暴れずに深呼吸で体をリラックスさせましょう。",
+                example: "心のなかで「悔しかったけど、次はがんばろう」とつぶやいてみよう。"
+            },
+            {
+                id: "q_e2",
+                category: "emotion",
+                categoryLabel: "気持ちのコントロール",
+                situation: "テストの点数が悪くて、先生や親に叱られてショックを受けました。",
+                question: "気持ちを前向きに切り替えるにはどうすればよいでしょうか？",
+                options: [
+                    "「次はどこを直せばいいかな」と失敗の原因を落ち着いて考える",
+                    "「どうせ自分はダメ人間だ」と自暴自棄になる",
+                    "テスト用紙を破り捨てて暴れる"
+                ],
+                correctIndex: 0,
+                point: "叱られた事実に捉われすぎず、次にどう生かすかに気持ちの焦点を当てましょう。",
+                example: "「間違えたところをもう一回復習してみよう」と考えよう。"
+            },
+            {
+                id: "q_e3",
+                category: "emotion",
+                categoryLabel: "気持ちのコントロール",
+                situation: "楽しみにしていた遠足が、雨で延期になってしまいました。",
+                question: "がっかりした気持ちをどうコントロールするとよいでしょうか？",
+                options: [
+                    "「残念だけど、晴れた日に行けるのを楽しみにしよう」と考える",
+                    "「雨のバカヤロー！」と叫んで机を蹴飛ばす",
+                    "一日中怒って誰とも口をきかない"
+                ],
+                correctIndex: 0,
+                point: "自分の力では変えられない事態（天気など）は、考え方の切り替えが有効です。",
+                example: "「次の遠足までに準備をもっとバッチリにしよう！」と考えてみよう。"
+            },
+            {
+                id: "q_e4",
+                category: "emotion",
+                categoryLabel: "気持ちのコントロール",
+                situation: "友達から「へんてこな奴だなあ」と言われてカッとなりました。",
+                question: "手を出したり暴言を吐かないためにどうすればよいでしょうか？",
+                options: [
+                    "その場から少し離れて（クールダウン）、心を落ち着かせる",
+                    "すぐさま相手の顔を殴りつける",
+                    "同じようにひどい暴言を言い返す"
+                ],
+                correctIndex: 0,
+                point: "怒りのピークは数秒間です。その場を一時的に離れる（タイムアウト）のが効果的です。",
+                example: "「一回トイレに行って水を飲んで落ち着こう」と距離を置こう。"
+            },
+            {
+                id: "q_e5",
+                category: "emotion",
+                categoryLabel: "気持ちのコントロール",
+                situation: "工作で失敗してしまい、せっかく作った作品が壊れてしまいました。",
+                question: "パニックになりそうなとき、どう対処するとよいでしょうか？",
+                options: [
+                    "「手伝ってください」と大人に相談し、直せるか試す",
+                    "叫びながら周りの人の作品も壊す",
+                    "泣き叫んで材料を散らかす"
+                ],
+                correctIndex: 0,
+                point: "失敗したときは一人で抱え込まず、リカバリー（修復）の方法を一緒に探しましょう。",
+                example: "「先生、ここが破れちゃったのでテープで補強できますか？」"
+            },
+            {
+                id: "q_e6",
+                category: "emotion",
+                categoryLabel: "気持ちのコントロール",
+                situation: "急に予定が変更になって、何をすればいいか不安でパニックになりそうです。",
+                question: "こんなとき、どうすれば心が落ち着くでしょうか？",
+                options: [
+                    "「次にやることを教えてください」とスケジュールを確認する",
+                    "パニックになってその場で固まって動かなくなる",
+                    "大声を上げて暴れ回る"
+                ],
+                correctIndex: 0,
+                point: "見通しが立たないと不安になります。新しい予定を視覚や言葉で確認しましょう。",
+                example: "「次の予定を紙に書いて教えてもらえますか？」とリクエストしよう。"
+            },
+            {
+                id: "q_e7",
+                category: "emotion",
+                categoryLabel: "気持ちのコントロール",
+                situation: "友達が新しい最新のゲーム機を持っていて、とても羨ましくなりました。",
+                question: "自分の気持ちとどう付き合うとよいでしょうか？",
+                options: [
+                    "「いいなあ！今度遊ばせてね」と素直に伝える",
+                    "「そんなのすぐ壊れるよ」と意地悪を言う",
+                    "親に「今すぐ買って！」と駄目をこねて暴れる"
+                ],
+                correctIndex: 0,
+                point: "羨ましい感情は「いいな」と認めて、ポジティブな言葉に変えると関係も良くなります。",
+                example: "「すごいね！どんなゲームができるの？」と興味を持ってみよう。"
+            },
+            {
+                id: "q_e8",
+                category: "emotion",
+                categoryLabel: "気持ちのコントロール",
+                situation: "身体が疲れていて、なんだか理由もなくイライラしてしまいます。",
+                question: "こんなとき、どう過ごすのが適切でしょうか？",
+                options: [
+                    "「今日は疲れているから静かに過ごそう」と自分で体を休める",
+                    "周りの人に八つ当たりして不機嫌をまき散らす",
+                    "夜遅くまで起きて動画を見続ける"
+                ],
+                correctIndex: 0,
+                point: "自分の体のコンディション（疲労・眠気）に気づき、セルフケアすることが大切です。",
+                example: "「今ちょっと疲れてるから、一人で静かに本を読むね」と周囲に伝えよう。"
+            },
+            {
+                id: "q_e9",
+                category: "emotion",
+                categoryLabel: "気持ちのコントロール",
+                situation: "大勢の人の前で喋らなければならず、心臓がドキドキしています。",
+                question: "緊張を和らげるためのおまじない・対処法はどれでしょうか？",
+                options: [
+                    "手のひらに「人」と書いて飲み込む仕草をし、ゆっくり息を吐く",
+                    "「絶対無理だ！」と逃げ出す",
+                    "体をガチガチに硬直させて息を止める"
+                ],
+                correctIndex: 0,
+                point: "緊張は体が戦う準備をしている証拠です。緊張を受け入れて深呼吸しましょう。",
+                example: "肩の力をストンと抜いて、「大丈夫、練習した通りやろう」と言い聞かせよう。"
+            },
+            {
+                id: "q_e10",
+                category: "emotion",
+                categoryLabel: "気持ちのコントロール",
+                situation: "友達に自分の好きなおもちゃを嫌いだと言われて悲しくなりました。",
+                question: "どんなふうに考えると気持ちが楽になるでしょうか？",
+                options: [
+                    "「人によって好きなものは違うよね」と割り切る",
+                    "「お前の好きなものなんてバカみたいだ！」と言い返す",
+                    "自分の好きなものを全部捨ててしまう"
+                ],
+                correctIndex: 0,
+                point: "「価値観の違い」を理解すると、自分の「好き」も相手の「好き」も尊重できます。",
+                example: "「へえ、〇〇くんは〇〇が好きなんだね。僕はこれが好きなんだ」"
+            },
+
+            // ==================== 4. マナー・ルール (10問) ====================
+            {
+                id: "q_m1",
+                category: "manner",
+                categoryLabel: "マナー・ルール",
+                situation: "お店のレジやブランコで、前の人が終わるのを待っています。",
+                question: "どのように待つのが気持ちよいでしょうか？",
+                options: [
+                    "自分の順番が来るまで、列の後ろで静かに待つ",
+                    "割り込んで前に並ぶ",
+                    "「早くしてよ！」と相手をせかす"
+                ],
+                correctIndex: 0,
+                point: "みんなが気持ちよく使うためには、順番を守ることがルールです。",
+                example: "自分の順番が来たら「ありがとう」と言って代わってもらおう。"
+            },
+            {
+                id: "q_m2",
+                category: "manner",
+                categoryLabel: "マナー・ルール",
+                situation: "電車やバスに乗っています。大きな声でおしゃべりしたくなりました。",
+                question: "車内での適切な過ごし方はどれでしょうか？",
+                options: [
+                    "周りの人の迷惑にならないよう、控えめな声で話す",
+                    "大声で歌を歌ったり走ったりする",
+                    "座席の上に土足で立ち上がる"
+                ],
+                correctIndex: 0,
+                point: "公共の場所では「マナーモード（静かに過ごす）」を意識しましょう。",
+                example: "ひそひそ声で話すか、目的地に着くまで静かに車窓を眺めよう。"
+            },
+            {
+                id: "q_m3",
+                category: "manner",
+                categoryLabel: "マナー・ルール",
+                situation: "図書館や病院の廊下を歩いています。",
+                question: "どのような行動を取るのがマナーでしょうか？",
+                options: [
+                    "静かに歩き、話すときは小さな声（内緒話の声）で話す",
+                    "ドタバタと追いかけっこをする",
+                    "大きな音で音楽を流す"
+                ],
+                correctIndex: 0,
+                point: "場所に応じた「静かにするルール」を守ることで、みんなが快適に過ごせます。",
+                example: "足音を立てないようにゆっくり歩こう。"
+            },
+            {
+                id: "q_m4",
+                category: "manner",
+                categoryLabel: "マナー・ルール",
+                situation: "友達の家や職員室に入るときです。",
+                question: "入る前にどんな行動をとるのが丁寧でしょうか？",
+                options: [
+                    "「おじゃまします」「失礼します」と挨拶して入る",
+                    "ノックもせず無言でドアを蹴り開けて入る",
+                    "靴を脱ぎ散らかして上がる"
+                ],
+                correctIndex: 0,
+                point: "人の空間に入るときは、ひと声かけて許可を得るのが挨拶のマナーです。",
+                example: "トントンとノックして「失礼します、〇〇です」と言って入ろう。"
+            },
+            {
+                id: "q_m5",
+                category: "manner",
+                categoryLabel: "マナー・ルール",
+                situation: "人前で大きなくしゃみや咳が出そうになりました。",
+                question: "どのようにカバーするのがよいマナーでしょうか？",
+                options: [
+                    "ハンカチや上着の袖の内側で口と鼻を覆う（咳エチケット）",
+                    "手で覆わずにそのまま人の顔に向けて吹きかける",
+                    "手で受け止めたあと、洗わずに服で拭く"
+                ],
+                correctIndex: 0,
+                point: "周りの人へ衛生的な気配りをすることは大切なマナーです。",
+                example: "肘の内側やハンカチで口元をしっかり押さえよう。"
+            },
+            {
+                id: "q_m6",
+                category: "manner",
+                categoryLabel: "マナー・ルール",
+                situation: "公園で自分が食べたお菓子のゴミが出ました。",
+                question: "ゴミはどうするのが正しい行動でしょうか？",
+                options: [
+                    "持ち帰るか、ゴミ箱がある場所に正しく捨てる",
+                    "誰も見ていないからと植え込みに捨てておく",
+                    "風に飛ばして遊ぶ"
+                ],
+                correctIndex: 0,
+                point: "自分が買った・使ったゴミは自分で責任を持って処理しましょう。",
+                example: "ポケットやバッグに入れて家に持ち帰って捨てよう。"
+            },
+            {
+                id: "q_m7",
+                category: "manner",
+                categoryLabel: "マナー・ルール",
+                situation: "タブレットやスマホで遊んでいます。お家の人と「1日30分」と約束しています。",
+                question: "時間になったとき、どう行動するのがよいでしょうか？",
+                options: [
+                    "「時間になったから終わり」と自分で画面を閉じる",
+                    "「あと少し！」と言い張って何時間も延長する",
+                    "注意されたら怒ってタブレットを叩く"
+                ],
+                correctIndex: 0,
+                point: "自分で約束（ルール）を守ることで、周囲からの信頼が得られます。",
+                example: "タイマーが鳴ったら「楽しかった！また明日」と切り替えよう。"
+            },
+            {
+                id: "q_m8",
+                category: "manner",
+                categoryLabel: "マナー・ルール",
+                situation: "人に物をもらったり、助けてもらったりしたときです。",
+                question: "どんな言葉を伝えるのがマナーでしょうか？",
+                options: [
+                    "相手の目を見て「ありがとうございます」と言う",
+                    "何も言わずにひったくるように受け取る",
+                    "「これ嫌い」と文句を言う"
+                ],
+                correctIndex: 0,
+                point: "感謝の気持ちを言葉で伝えることはコミュニケーションの基本です。",
+                example: "笑顔で「ありがとう！」と気持ちを込めましょう。"
+            },
+            {
+                id: "q_m9",
+                category: "manner",
+                categoryLabel: "マナー・ルール",
+                situation: "自分が間違っていたり、人に迷惑をかけてしまったと気づきました。",
+                question: "どのように対応するのが望ましいでしょうか？",
+                options: [
+                    "「ごめんなさい」と素直に謝る",
+                    "言い訳をして逃げる",
+                    "人のせいにして不機嫌になる"
+                ],
+                correctIndex: 0,
+                point: "素直に非を認めて謝ることができる人は、周囲からも大切にされます。",
+                example: "「僕が悪かったです、ごめんなさい」と伝えよう。"
+            },
+            {
+                id: "q_m10",
+                category: "manner",
+                categoryLabel: "マナー・ルール",
+                situation: "朝、近所の人や学校の先生に会いました。",
+                question: "どんな挨拶をするのが気持ちよいでしょうか？",
+                options: [
+                    "「おはようございます！」と元気に挨拶する",
+                    "下を向いて無視して通り過ぎる",
+                    "舌を出してからかう"
+                ],
+                correctIndex: 0,
+                point: "挨拶は人間関係を開く鍵です。自分から声をかけてみましょう。",
+                example: "相手の顔を見て明るく「おはようございます！」と言おう。"
+            },
+
+            // ==================== 5. 生活・コミュニケーション・SOS (10問) ====================
+            {
+                id: "q_l1",
+                category: "life",
+                categoryLabel: "生活・コミュニケーション",
+                situation: "お店で欲しい文房具がどこにあるのか分かりません。",
+                question: "店員さんにどう尋ねると親切に教えてもらえるでしょうか？",
+                options: [
+                    "「すみません、ノートはどこにありますか？」と聞く",
+                    "「ノート！」と一言だけ叫ぶ",
+                    "諦めて何も買わずに帰る"
+                ],
+                correctIndex: 0,
+                point: "「すみません」と声をかけてから、具体的に探しているものを尋ねましょう。",
+                example: "店員さんの手が空いている時に「すみません、消しゴムはどこですか？」と聞いてみよう。"
+            },
+            {
+                id: "q_l2",
+                category: "life",
+                categoryLabel: "生活・コミュニケーション",
+                situation: "知らない人から「お菓子あげるから車に乗らない？」と声をかけられました。",
+                question: "安全を守るための正しい行動はどれでしょうか？",
+                options: [
+                    "「行きません！」とはっきり断り、すぐに逃げて大人に知らせる",
+                    "お菓子が欲しいのでついていく",
+                    "黙って車に乗ってしまう"
+                ],
+                correctIndex: 0,
+                point: "「いか・の・お・す・し（ついて行かない・乗らない・大声を出す・すぐ逃げる・知らせる）」を実践しましょう。",
+                example: "大声で「助けて！」と叫び、こども110番の家やお店に駆け込もう。"
+            },
+            {
+                id: "q_l3",
+                category: "life",
+                categoryLabel: "生活・コミュニケーション",
+                situation: "家でお母さんやお父さんから「お皿運ぶの手伝って」と言われました。",
+                question: "どんな返事をして手伝うと良いでしょうか？",
+                options: [
+                    "「はーい！今行くね」と返事をして手伝う",
+                    "「うざい」「やだ」と怒鳴る",
+                    "聞こえないフリをして無視する"
+                ],
+                correctIndex: 0,
+                point: "家庭での手伝いや協力は、互いに気持ちよく生活するための大切なトレーニングです。",
+                example: "「はーい、落とさないように気をつけるね」と運ぼう。"
+            },
+            {
+                id: "q_l4",
+                category: "life",
+                categoryLabel: "生活・コミュニケーション",
+                situation: "友達から「この宿題全部やっておいて！」と無茶なお願いをされました。",
+                question: "断りたいとき、どう伝えるのが適切でしょうか？",
+                options: [
+                    "「自分の宿題があるから手伝えやないよ。ごめんね」と断る",
+                    "嫌だけど無理をして代わりにやってあげる",
+                    "怒って相手の宿題を破り捨てる"
+                ],
+                correctIndex: 0,
+                point: "自分ができないことや嫌なことは、理由を添えてきっぱり断る（アサーション）ことが大切です。",
+                example: "「自分の分で手いっぱいだから無理なんだ、ごめんね」と伝えよう。"
+            },
+            {
+                id: "q_l5",
+                category: "life",
+                categoryLabel: "生活・コミュニケーション",
+                situation: "外出先で家族とはぐれてしまい、道に迷ってしまいました。",
+                question: "こんなとき、どう行動するのが安全でしょうか？",
+                options: [
+                    "近くのお店の人や警察官に「迷子になりました」と助けを求める",
+                    "知らぬ土地をどんどん歩き回る",
+                    "道端で一人で泣き続ける"
+                ],
+                correctIndex: 0,
+                point: "あちこち動き回らず、安全な店舗や制服を着た人（店員・警察官）にSOSを出しましょう。",
+                example: "「迷子になりました。親の電話番号は〇〇です」と伝える練習をしておこう。"
+            },
+            {
+                id: "q_l6",
+                category: "life",
+                categoryLabel: "生活・コミュニケーション",
+                situation: "家の電話が鳴りました。出ると相手は親の知り合いでした。",
+                question: "どのような電話応対をするのが丁寧でしょうか？",
+                options: [
+                    "「〇〇家です。少々お待ちください」と伝え、親に代わる",
+                    "「だれ？」と言っていきなり電話を切る",
+                    "ガチャ切りする"
+                ],
+                correctIndex: 0,
+                point: "電話では名前を告げて、丁寧につなぐ言葉遣いを意識します。",
+                example: "「はい、〇〇です。お母さんと代わりますね」と言って呼びにいこう。"
+            },
+            {
+                id: "q_l7",
+                category: "life",
+                categoryLabel: "生活・コミュニケーション",
+                situation: "病院で医師に「どこが痛みますか？」と聞かれました。",
+                question: "自分の症状を伝えるとき、どう答えると伝わりやすいでしょうか？",
+                options: [
+                    "「朝からお腹の右側がチクチク痛いです」と具体的な場所や時期を伝える",
+                    "「全部痛い！」と叫ぶ",
+                    "黙り込んで何も答えない"
+                ],
+                correctIndex: 0,
+                point: "「いつから」「どこが」「どんな風に」を伝えると診察がスムーズになります。",
+                example: "「昨日から頭がガンガン痛いです」と伝えてみよう。"
+            },
+            {
+                id: "q_l8",
+                category: "life",
+                categoryLabel: "生活・コミュニケーション",
+                situation: "家族が忙しそうに料理や仕事をしているときに、話しかけたいことがあります。",
+                question: "どのようなタイミングで話しかけるのが思いやりでしょうか？",
+                options: [
+                    "「今ちょっといい？」と相手の様子を確認してから話す",
+                    "忙しい人の前に強引に割り込んで喋り続ける",
+                    "服を引っ張って無理やりこっちを向かせる"
+                ],
+                correctIndex: 0,
+                point: "相手の状況を観察し、話しかけても大丈夫か一言確認する気配りが大切です。",
+                example: "「忙しいところごめんね、手すいたら教えて！」と声をかけよう。"
+            },
+            {
+                id: "q_l9",
+                category: "life",
+                categoryLabel: "生活・コミュニケーション",
+                situation: "コンビニで100円のジュースを買うためにお金を払います。",
+                question: "お会計のとき、どのような態度をとるのが良いでしょうか？",
+                options: [
+                    "お金をトレイに丁寧に置き、「お願いします」と渡す",
+                    "店員さんにお金を投げつける",
+                    "商品を奪うようにして走り去る"
+                ],
+                correctIndex: 0,
+                point: "買いものもお互いのコミュニケーションです。丁寧なお金の受け渡しを心がけましょう。",
+                example: "「お願いします」「ありがとう」と声を添えると爽やかです。"
+            },
+            {
+                id: "q_l10",
+                category: "life",
+                categoryLabel: "生活・コミュニケーション",
+                situation: "重い荷物を一人で運ぼうとしていますが、重すぎて持てません。",
+                question: "こんなとき、周りの人にどう助けを求めるとよいでしょうか？",
+                options: [
+                    "「重くて持てないので、手伝ってもらえますか？」と具体的に頼む",
+                    "持てないイライラで荷物を叩きつける",
+                    "諦めて途中で放置する"
+                ],
+                correctIndex: 0,
+                point: "困ったときに「助けて」と言えること（自己権利の主張・ヘルプ出し）はとても大切なスキルです。",
+                example: "「すみません、一人じゃ重いので一緒に持ってください」と言おう。"
+            }
+        ];
+
+        // --- グローバル状態 ---
+        let questions = [];
+        let currentQuizList = [];
+        let currentIndex = 0;
+        let selectedMode = 'choice'; // 'choice' or 'text'
+        let rubyEnabled = true;
+
+        // 初期化処理
+        window.addEventListener('DOMContentLoaded', () => {
+            loadQuestions();
+            renderQuestionList();
+        });
+
+        // 問題データの読み込み（LocalStorageまたはデフォルト50問）
+        function loadQuestions() {
+            const saved = localStorage.getItem('sst_questions_v2');
+            if (saved) {
+                try {
+                    questions = JSON.parse(saved);
+                } catch(e) {
+                    questions = [...defaultQuestions];
+                }
+            } else {
+                questions = [...defaultQuestions];
+            }
+        }
+
+        function saveQuestionsToStorage() {
+            localStorage.setItem('sst_questions_v2', JSON.stringify(questions));
+        }
+
+        // タブ切り替え
+        function switchTab(tabName) {
+            document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            // ボタンハイライト調整
+            ['quiz', 'list', 'editor'].forEach(t => {
+                const btn = document.getElementById(`nav-${t}`);
+                if (t === tabName) {
+                    btn.className = "px-4 py-2 rounded-xl text-sm font-bold transition bg-teal-600 text-white shadow";
+                } else {
+                    btn.className = "px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-teal-600 hover:bg-slate-100 transition";
+                }
+            });
+
+            if (tabName === 'list') {
+                renderQuestionList();
+            }
+        }
+
+        // ルビ（ふりがな）のトグル
+        function toggleRuby() {
+            rubyEnabled = !rubyEnabled;
+            const btnText = document.getElementById('ruby-btn-text');
+            if (rubyEnabled) {
+                document.body.classList.remove('ruby-hidden');
+                btnText.innerText = "ふりがな：ON";
+            } else {
+                document.body.classList.add('ruby-hidden');
+                btnText.innerText = "ふりがな：OFF";
+            }
+        }
+
+        // --- クイズ機能 ---
+        function startQuiz() {
+            const cat = document.getElementById('select-category').value;
+            const modeRadios = document.getElementsByName('answer-mode');
+            for (const r of modeRadios) {
+                if (r.checked) selectedMode = r.value;
+            }
+
+            // フィルタリング
+            if (cat === 'all') {
+                currentQuizList = [...questions];
+            } else {
+                currentQuizList = questions.filter(q => q.category === cat);
+            }
+
+            if (currentQuizList.length === 0) {
+                alert('該当する問題がありません。');
+                return;
+            }
+
+            // シャッフル
+            currentQuizList.sort(() => Math.random() - 0.5);
+
+            currentIndex = 0;
+            document.getElementById('quiz-setup').classList.add('hidden');
+            document.getElementById('quiz-result').classList.add('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+
+            renderCurrentQuestion();
+        }
+
+        function cancelQuiz() {
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('quiz-setup').classList.remove('hidden');
+        }
+
+        function renderCurrentQuestion() {
+            const q = currentQuizList[currentIndex];
+            
+            // 進捗更新
+            document.getElementById('quiz-progress-text').innerText = `問題 ${currentIndex + 1} / ${currentQuizList.length}`;
+            const pct = ((currentIndex + 1) / currentQuizList.length) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${pct}%`;
+
+            // バッジ
+            document.getElementById('quiz-category-badge').innerText = q.categoryLabel || "SST場面";
+            document.getElementById('quiz-mode-badge').innerText = selectedMode === 'choice' ? '選択式' : '記述式';
+
+            // 問題本文
+            document.getElementById('quiz-situation').innerText = q.situation;
+            document.getElementById('quiz-question').innerText = q.question;
+
+            // フィードバック初期化
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('quiz-text-input').value = '';
+
+            if (selectedMode === 'choice') {
+                document.getElementById('quiz-options-box').classList.remove('hidden');
+                document.getElementById('quiz-text-box').classList.add('hidden');
+                
+                // 選択肢レンダリング
+                const optContainer = document.getElementById('quiz-options-box');
+                optContainer.innerHTML = '';
+                
+                q.options.forEach((optText, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = "w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-teal-500 hover:bg-teal-50 font-bold text-slate-700 transition flex items-start space-x-3";
+                    btn.onclick = () => selectChoice(idx);
+                    btn.innerHTML = `
+                        <span class="bg-slate-200 text-slate-700 w-6 h-6 rounded-full flex items-center justify-center text-xs shrink-0 mt-0.5 font-bold">${idx+1}</span>
+                        <span class="leading-relaxed">${optText}</span>
+                    `;
+                    optContainer.appendChild(btn);
+                });
+            } else {
+                document.getElementById('quiz-options-box').classList.add('hidden');
+                document.getElementById('quiz-text-box').classList.remove('hidden');
+            }
+        }
+
+        // 選択式解答ハンドラ
+        function selectChoice(index) {
+            const q = currentQuizList[currentIndex];
+            const isCorrect = (index === q.correctIndex);
+
+            // 選択肢無効化
+            const buttons = document.querySelectorAll('#quiz-options-box button');
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === q.correctIndex) {
+                    btn.className = "w-full text-left p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 font-bold text-emerald-900 flex items-start space-x-3 shadow-sm";
+                } else if (idx === index) {
+                    btn.className = "w-full text-left p-4 rounded-xl border-2 border-rose-400 bg-rose-50 font-bold text-rose-800 flex items-start space-x-3";
+                } else {
+                    btn.className = "w-full text-left p-4 rounded-xl border border-slate-200 text-slate-400 opacity-60 flex items-start space-x-3";
+                }
+            });
+
+            // バナー設定
+            const banner = document.getElementById('feedback-result-banner');
+            if (isCorrect) {
+                banner.className = "p-4 rounded-xl flex items-center space-x-3 bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold";
+                banner.innerHTML = `<i class="fa-solid fa-circle-check text-2xl text-emerald-600"></i><span>すばらしい！とても良い対応です！</span>`;
+            } else {
+                banner.className = "p-4 rounded-xl flex items-center space-x-3 bg-amber-100 text-amber-800 border border-amber-300 font-bold";
+                banner.innerHTML = `<i class="fa-solid fa-circle-exclamation text-2xl text-amber-600"></i><span>おしい！もっと良い方法があるかも？</span>`;
+            }
+
+            showFeedback(q);
+        }
+
+        // 記述式解答ハンドラ
+        function submitTextAnswer() {
+            const userText = document.getElementById('quiz-text-input').value.trim();
+            if (!userText) {
+                alert('自分の考えを入力してね。');
+                return;
+            }
+
+            const q = currentQuizList[currentIndex];
+            
+            const banner = document.getElementById('feedback-result-banner');
+            banner.className = "p-4 rounded-xl flex items-center space-x-3 bg-teal-100 text-teal-800 border border-teal-300 font-bold";
+            banner.innerHTML = `<i class="fa-solid fa-comment-dots text-2xl text-teal-600"></i><span>よく考えました！ポイントと比較してみよう</span>`;
+
+            showFeedback(q);
+        }
+
+        function showFeedback(q) {
+            document.getElementById('feedback-point').innerText = q.point;
+            document.getElementById('feedback-example').innerText = q.example;
+            document.getElementById('quiz-feedback').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex < currentQuizList.length) {
+                renderCurrentQuestion();
+            } else {
+                // クイズ完了
+                document.getElementById('quiz-container').classList.add('hidden');
+                document.getElementById('quiz-result').classList.remove('hidden');
+                document.getElementById('result-total-count').innerText = `${currentQuizList.length}問`;
+            }
+        }
+
+        function resetQuiz() {
+            document.getElementById('quiz-result').classList.add('hidden');
+            document.getElementById('quiz-setup').classList.remove('hidden');
+        }
+
+        // --- 問題一覧表示 ---
+        function renderQuestionList() {
+            const grid = document.getElementById('question-list-grid');
+            grid.innerHTML = '';
+            document.getElementById('list-count-badge').innerText = questions.length;
+
+            questions.forEach((q, idx) => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-5 rounded-2xl shadow-sm border border-slate-200 card-print flex flex-col justify-between";
+                
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="bg-teal-100 text-teal-800 text-xs font-bold px-2.5 py-0.5 rounded-full">${q.categoryLabel || "SST"}</span>
+                            <span class="text-xs text-slate-400 font-bold no-print">#${idx+1}</span>
+                        </div>
+                        <h4 class="font-bold text-slate-800 mb-2 leading-snug">${q.situation}</h4>
+                        <p class="text-xs font-bold text-slate-500 mb-3"><i class="fa-solid fa-question-circle"></i> ${q.question}</p>
+                        
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 text-xs space-y-1.5 mb-3">
+                            <p class="text-slate-700"><strong><i class="fa-solid fa-lightbulb text-amber-500"></i> ポイント:</strong> ${q.point}</p>
+                            <p class="text-slate-700"><strong><i class="fa-solid fa-comment text-emerald-500"></i> セリフ例:</strong> ${q.example}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="no-print pt-2 border-t border-slate-100 flex justify-end space-x-2 text-xs">
+                        <button onclick="deleteQuestion('${q.id}')" class="text-rose-500 hover:text-rose-700 p-1 font-bold transition">
+                            <i class="fa-solid fa-trash"></i> 削除
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // --- 問題作成・削除・リセット ---
+        function saveCustomQuestion(event) {
+            event.preventDefault();
+            
+            const categoryMap = {
+                friend: "友達関係",
+                school: "学校生活",
+                emotion: "気持ちのコントロール",
+                manner: "マナー・ルール",
+                life: "生活・コミュニケーション"
+            };
+
+            const cat = document.getElementById('edit-category').value;
+            const situation = document.getElementById('edit-situation').value.trim();
+            const questionText = document.getElementById('edit-question').value.trim();
+            
+            const opt0 = document.getElementById('edit-opt-0').value.trim();
+            const opt1 = document.getElementById('edit-opt-1').value.trim();
+            const opt2 = document.getElementById('edit-opt-2').value.trim();
+
+            const options = [opt0, opt1];
+            if (opt2) options.push(opt2);
+
+            const correctChoiceRadios = document.getElementsByName('correct-choice');
+            let correctIndex = 0;
+            for (const r of correctChoiceRadios) {
+                if (r.checked) correctIndex = parseInt(r.value);
+            }
+
+            const point = document.getElementById('edit-point').value.trim();
+            const example = document.getElementById('edit-example').value.trim();
+
+            const newQ = {
+                id: 'custom_' + Date.now(),
+                category: cat,
+                categoryLabel: categoryMap[cat],
+                situation: situation,
+                question: questionText,
+                options: options,
+                correctIndex: correctIndex,
+                point: point,
+                example: example
+            };
+
+            questions.push(newQ);
+            saveQuestionsToStorage();
+
+            alert('新しいSST場面を追加しました！');
+            document.getElementById('editor-form').reset();
+            switchTab('list');
+        }
+
+        function deleteQuestion(id) {
+            if (confirm('この問題を削除してもよろしいですか？')) {
+                questions = questions.filter(q => q.id !== id);
+                saveQuestionsToStorage();
+                renderQuestionList();
+            }
+        }
+
+        function resetDefaultQuestions() {
+            if (confirm('初期問題データ（全50問）にリセットしますか？作成したオリジナル問題は初期化されます。')) {
+                questions = [...defaultQuestions];
+                saveQuestionsToStorage();
+                renderQuestionList();
+                alert('初期状態（50問）にリセットしました。');
+            }
+        }
+    </script>
+</body>
+</html>
